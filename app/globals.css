@@ -68,3 +68,16 @@ body { transition: background-color .2s ease, color .2s ease; }
 .evidence, .json-modal pre { background: color-mix(in srgb, var(--panel) 80%, var(--background)); }
 @media (max-width: 820px) { .sidebar-theme { margin: -19px 0 22px; }.sidebar-theme .theme-toggle { padding: 8px 0; }.sidebar-theme .theme-toggle span { display: none; } }
 
+/* Calm technical presentation: clear hierarchy, restrained emphasis, and readable status language. */
+.section-kicker { letter-spacing: .08em; }
+.hero-copy h1, .story-layout h2, .drop-card h2 { letter-spacing: -.06em; }
+.hero-terminal { box-shadow: 10px 10px 0 color-mix(in srgb, var(--lime) 9%, transparent); }
+.terminal-result { color: var(--foreground); }
+.terminal-result strong { font-weight: 600; }
+.pill-danger { background: color-mix(in srgb, var(--danger) 7%, transparent); }
+.admin-panel .panel-head svg, .danger-dot { color: var(--danger); }
+.verified-stamp { background: color-mix(in srgb, var(--lime) 12%, var(--panel)); }
+.verify-line { color: var(--foreground); }
+.verify-line svg { color: var(--lime); }
+.diff-add { color: var(--lime); }
+
