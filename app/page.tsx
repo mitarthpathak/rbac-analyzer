@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Activity,
   ArrowDown,
@@ -20,6 +20,8 @@ import {
   Search,
   Server,
   ShieldCheck,
+  Sun,
+  Moon,
   Terminal,
   TriangleAlert,
   X,
@@ -72,10 +74,27 @@ const primitiveOrder: Primitive[] = ['pod_sa', 'impersonate', 'secret_token', 'b
 function Pill({ children, danger = false }: { children: React.ReactNode; danger?: boolean }) { return <span className={`pill ${danger ? 'pill-danger' : ''}`}>{children}</span> }
 function Logo() { return <div className="logo-mark" aria-label="RBAC Analyzer"><span /><span /><span /></div> }
 
+function ThemeToggle() {
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark')
+  useEffect(() => {
+    const stored = window.localStorage.getItem('rbac-theme') as 'light' | 'dark' | null
+    const next = stored ?? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+    setTheme(next)
+    document.documentElement.dataset.theme = next
+  }, [])
+  const toggle = () => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    document.documentElement.dataset.theme = next
+    window.localStorage.setItem('rbac-theme', next)
+  }
+  return <button className="theme-toggle" onClick={toggle} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun /> : <Moon />}<span>{theme}</span></button>
+}
+
 function Landing({ onRun }: { onRun: () => void }) {
   const [step, setStep] = useState(0)
   return <main className="landing-shell">
-    <nav className="topbar landing-nav"><div className="brand"><Logo /><span>RBAC <em>Analyzer</em></span></div><div className="nav-meta"><span className="status-dot" />offline / local analysis</div><button className="text-button" onClick={onRun}>open workspace <ArrowRight /></button></nav>
+    <nav className="topbar landing-nav"><div className="brand"><Logo /><span>RBAC <em>Analyzer</em></span></div><div className="nav-meta"><span className="status-dot" />offline / local analysis</div><div className="nav-actions"><ThemeToggle /><button className="text-button" onClick={onRun}>open workspace <ArrowRight /></button></div></nav>
     <section className="hero-grid">
       <div className="hero-copy reveal"><Pill>STATIC ANALYSIS FOR KUBERNETES RBAC</Pill><h1>Permissions don&apos;t look dangerous.<br /><span>Paths do.</span></h1><p className="hero-lede">RBAC Analyzer finds the privilege-escalation chains hidden inside ordinary-looking bindings — before an attacker does.</p><button className="primary-button" onClick={onRun}><Play /> run an offline scan <span>⌘↵</span></button><p className="micro-copy"><ShieldCheck /> no manifests leave this machine</p></div>
       <div className="hero-terminal reveal reveal-delay"><div className="terminal-head"><span>chain_preview.yaml</span><span>READ ONLY</span></div><div className="terminal-body"><div className="line-comment"># each permission is individually legitimate</div><div className={`code-line ${step >= 1 ? 'active' : ''}`} onMouseEnter={() => setStep(1)}><b>01</b><span>sa-a</span><ArrowRight /><span className="code-dim">create pods</span></div><div className={`code-line ${step >= 2 ? 'active' : ''}`} onMouseEnter={() => setStep(2)}><b>02</b><span>sa-c</span><ArrowRight /><span className="code-dim">read token secret</span></div><div className={`code-line ${step >= 3 ? 'active' : ''}`} onMouseEnter={() => setStep(3)}><b>03</b><span>bootstrap</span><ArrowRight /><span className="code-dim">impersonate sa-root</span></div><div className="terminal-result"><span className="result-arrow">↳</span><strong>ADMIN_EQUIVALENT</strong><small>path p001 · 3 hops · verified</small></div></div></div>
@@ -86,9 +105,9 @@ function Landing({ onRun }: { onRun: () => void }) {
   </main>
 }
 
-function Sidebar({ view, setView, onReset }: { view: string; setView: (v: string) => void; onReset: () => void }) { return <aside className="sidebar"><div className="brand"><Logo /><span>RBAC <em>Analyzer</em></span></div><div className="bundle-label">ANALYSIS BUNDLE <strong>multihop_02</strong><span>15 objects · local</span></div><nav className="side-nav"><div className="side-heading">WORKSPACE</div>{[['overview', Activity], ['paths', GitBranch], ['graph', Network], ['remediation', ShieldCheck]].map(([id, Icon]) => <button key={id as string} className={view === id ? 'active' : ''} onClick={() => setView(id as string)}><Icon /><span>{id as string}</span>{id === 'paths' && <b>4</b>}</button>)}<div className="side-heading side-heading-spaced">EXPORT</div><button onClick={() => setView('json')} className={view === 'json' ? 'active' : ''}><FileJson /><span>raw JSON</span></button></nav><div className="side-bottom"><div className="scan-state"><span className="status-dot" />scan complete<strong>2026-09-12 14:32</strong></div><button className="new-scan" onClick={onReset}><Zap /> new scan</button></div></aside> }
+function Sidebar({ view, setView, onReset }: { view: string; setView: (v: string) => void; onReset: () => void }) { return <aside className="sidebar"><div className="brand"><Logo /><span>RBAC <em>Analyzer</em></span></div><div className="sidebar-theme"><ThemeToggle /></div><div className="bundle-label">ANALYSIS BUNDLE <strong>multihop_02</strong><span>15 objects · local</span></div><nav className="side-nav"><div className="side-heading">WORKSPACE</div>{[['overview', Activity], ['paths', GitBranch], ['graph', Network], ['remediation', ShieldCheck]].map(([id, Icon]) => <button key={id as string} className={view === id ? 'active' : ''} onClick={() => setView(id as string)}><Icon /><span>{id as string}</span>{id === 'paths' && <b>4</b>}</button>)}<div className="side-heading side-heading-spaced">EXPORT</div><button onClick={() => setView('json')} className={view === 'json' ? 'active' : ''}><FileJson /><span>raw JSON</span></button></nav><div className="side-bottom"><div className="scan-state"><span className="status-dot" />scan complete<strong>2026-09-12 14:32</strong></div><button className="new-scan" onClick={onReset}><Zap /> new scan</button></div></aside> }
 
-function WorkspaceHeader({ title, eyebrow, onJson }: { title: string; eyebrow: string; onJson: () => void }) { return <header className="workspace-header"><div><div className="section-kicker">{eyebrow}</div><h1>{title}</h1></div><div className="header-actions"><span className="offline-badge"><span className="status-dot" /> offline</span><button className="icon-button" aria-label="Export raw JSON" onClick={onJson}><Download /></button></div></header> }
+function WorkspaceHeader({ title, eyebrow, onJson }: { title: string; eyebrow: string; onJson: () => void }) { return <header className="workspace-header"><div><div className="section-kicker">{eyebrow}</div><h1>{title}</h1></div><div className="header-actions"><ThemeToggle /><span className="offline-badge"><span className="status-dot" /> offline</span><button className="icon-button" aria-label="Export raw JSON" onClick={onJson}><Download /></button></div></header> }
 function StatCard({ label, value, note, danger }: { label: string; value: string; note: string; danger?: boolean }) { return <div className={`stat-card ${danger ? 'stat-danger' : ''}`}><span>{label}</span><strong>{value}</strong><small>{note}</small></div> }
 function PrimitiveBars() { return <div className="panel primitive-panel"><div className="panel-head"><div><div className="section-kicker">ESCALATION PRIMITIVES</div><h2>Observed in paths</h2></div><span className="count-label">4 types</span></div><div className="primitive-list">{primitiveOrder.map((primitive) => { const count = paths.filter(p => p.primitives.includes(primitive)).length; const M = primitiveMeta[primitive].icon; return <div className="primitive-row" key={primitive}><M /><span>{primitiveMeta[primitive].label}</span><div className="bar"><i style={{ width: `${count * 25}%` }} /></div><b>{count}</b></div> })}</div></div> }
 
